@@ -97,6 +97,15 @@ class MoodEntriesNotifier extends AsyncNotifier<List<MoodEntry>> {
       ref.invalidateSelf(asReload: true);
     }
   }
+
+  /// Loads the list again from scratch. Does nothing while a load is running.
+  ///
+  /// It runs build() again, so the request, the 10 s time limit, the retry
+  /// policy and the 401 rule are the same as for the first load.
+  void refresh() {
+    if (state.isLoading) return; // one request at a time (LAB-AC-2)
+    ref.invalidateSelf(asReload: true); // from scratch: its own retries
+  }
 }
 
 /// One entry, fetched from the server by its ID: the detail screen's data.

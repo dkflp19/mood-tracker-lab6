@@ -71,6 +71,14 @@ open:    MoodCard.onTap -> context.go('/entries/<id>')
            -> MoodTrackerApp: router.refresh() -> redirect to /login, which shows the message
            -> the login screen shows no list, so the auto-dispose moodEntriesProvider is thrown away;
               after the next login a new one fetches the list, with no value carried from the old session
+
+refresh: HomeScreen Refresh -> ref.read(moodEntriesProvider.notifier).refresh()
+           -> ignored while state.isLoading                          (one request at a time)
+           -> ref.invalidateSelf(asReload: true) -> build() -> GET /moods (same time limit, retries, 401 rule)
+           -> while loading: AsyncLoading carrying the old list      (list + progress bar)
+           -> fails: AsyncError carrying the old list                (list + "Could not refresh" + Try again)
+           -> succeeds: AsyncData(new list), or "No entries yet" for []
+           -> 401: the session ends as above; the new provider after login carries no list
 ```
 
 ## The server contract the app relies on
